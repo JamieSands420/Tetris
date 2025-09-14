@@ -44,8 +44,16 @@ startingPos = 200
 basespeed = 60
 speed = basespeed
 
+
+tetris_peice = [
+    ["0", "0", "0"],
+    ["0", "0", "0"],
+    ["0", "0", "0"]
+    ]
+
 current_piece = []
 def create_piece(type=0):
+    global tetris_peice
     
     current_piece.clear()
 
@@ -96,7 +104,6 @@ def create_piece(type=0):
         for ii in range(3):
             if tetris_peice[i][ii] == "1":
                 current_piece.append(pygame.Rect((0+40*ii, 0+40*i), (40, 40)))
-
     
     
     
@@ -117,6 +124,39 @@ def can_move_sideways(dx):
                 return False
     return True
 
+def rotate_peice():
+    global current_piece, tetris_peice
+
+    # Rotate the 3x3 matrix
+    tetris_peice = [
+        [tetris_peice[2][0], tetris_peice[1][0], tetris_peice[0][0]],
+        [tetris_peice[2][1], tetris_peice[1][1], tetris_peice[0][1]],
+        [tetris_peice[2][2], tetris_peice[1][2], tetris_peice[0][2]]
+    ]
+
+    # Find center of piece in pixels (average block position)
+    sum_x = sum(block.x for block in current_piece)
+    sum_y = sum(block.y for block in current_piece)
+    avg_x = sum_x / len(current_piece)
+    avg_y = sum_y / len(current_piece)
+
+    # Snap center to nearest 40x40 grid position
+    center_x = round(avg_x / 40) * 40
+    center_y = round(avg_y / 40) * 40
+
+    # Rebuild rotated piece around center
+    current_piece.clear()
+    for i in range(3):
+        for j in range(3):
+            if tetris_peice[i][j] == "1":
+                offset_x = (j - 1) * 40
+                offset_y = (i - 1) * 40
+                new_x = center_x + offset_x
+                new_y = center_y + offset_y
+                current_piece.append(pygame.Rect((new_x, new_y), (40, 40)))
+
+
+
 # starts the mainloop
 pygame.init()
 run = True
@@ -130,6 +170,8 @@ while run:
         if key[pygame.K_d] and can_move_sideways(40):
             for block in current_piece:
                 block.x += 40
+        if key[pygame.K_w]:
+            rotate_peice()
 
                     
 
@@ -195,7 +237,7 @@ while run:
         frame += 1
     else:
         frame = 0
-        
+
     clock.tick(120)
     
 pygame.quit()
